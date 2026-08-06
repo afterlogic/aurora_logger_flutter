@@ -10,6 +10,10 @@ Logger? _logger;
 
 Logger get logger => _logger ??= Logger._();
 
+String buildLogFileName(DateTime dateTime) {
+  return '${DateFormat('yyyy-MM-dd HH:mm:ss').format(dateTime)}.log';
+}
+
 class Logger {
   static const newLine = "|/n|";
 
@@ -124,8 +128,7 @@ class Logger {
         dir +
             Platform.pathSeparator +
             (currentTag == null ? "" : "$currentTag${Platform.pathSeparator}") +
-            DateTime.now().toIso8601String() +
-            ".log.txt",
+            buildLogFileName(DateTime.now()),
       );
       await file.create(recursive: true);
       await file.writeAsString(content.replaceAll(newLine, "\n"));
