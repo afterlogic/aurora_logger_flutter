@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 class LoggerControllerWidget extends StatefulWidget {
+  final Widget child;
   final double bottomPadding;
 
   const LoggerControllerWidget({
+    required this.child,
     this.bottomPadding = 0.0,
   });
 
@@ -18,13 +20,9 @@ class LoggerControllerWidget extends StatefulWidget {
     Widget widget, {
     double bottomPadding = 0.0,
   }) {
-    return Column(
-      children: <Widget>[
-        Expanded(
-          child: widget,
-        ),
-        LoggerControllerWidget(bottomPadding: bottomPadding),
-      ],
+    return LoggerControllerWidget(
+      child: widget,
+      bottomPadding: bottomPadding,
     );
   }
 }
@@ -78,10 +76,32 @@ class LoggerControllerWidgetState extends State<LoggerControllerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (!logger.enable) {
-      return SizedBox.shrink();
+    final showBar = logger.enable;
+
+    // The bar below already reserves the bottom safe-area inset for
+    // itself (see `widget.bottomPadding`). Without stripping it here,
+    // the app content also reserves it via its own SafeArea widgets,
+    // leaving a duplicated blank gap between the app and the bar.
+    Widget child = widget.child;
+    if (showBar) {
+      final mediaQuery = MediaQuery.of(context);
+      child = MediaQuery(
+        data: mediaQuery
+            .removePadding(removeBottom: true)
+            .removeViewPadding(removeBottom: true),
+        child: child,
+      );
     }
 
+    return Column(
+      children: <Widget>[
+        Expanded(child: child),
+        if (showBar) _buildBar(),
+      ],
+    );
+  }
+
+  Widget _buildBar() {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Padding(
