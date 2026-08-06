@@ -53,9 +53,18 @@ class _LoggerSettingWidgetState extends State<LoggerSettingWidget> {
                 title: Text(widget.arg.labelShowDebugView),
                 onChanged: _onChangeDebug,
               ),
-              TextButton(
-                child: Text(widget.arg.labelDeleteAllLogs),
-                onPressed: _onDeleteAll,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(
+                    child: Text(widget.arg.labelDeleteAllLogs),
+                    onPressed: _onDeleteAll,
+                  ),
+                  TextButton(
+                    child: const Text('Update'),
+                    onPressed: _onRefresh,
+                  ),
+                ],
               ),
               Expanded(
                 child: ListView(
@@ -79,6 +88,10 @@ class _LoggerSettingWidgetState extends State<LoggerSettingWidget> {
     if (result == true) {
       deleteAll();
     }
+  }
+
+  Future<void> _onRefresh() async {
+    _init();
   }
 
   Future<List<Widget>> getLogs(String path) async {
@@ -142,7 +155,6 @@ class FileLogWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(Icons.insert_drive_file),
       title: Text(value.path.split(Platform.pathSeparator).last),
       onTap: () => open(context),
     );
@@ -183,8 +195,12 @@ class _FolderLogWidgetState extends State<FolderLogWidget> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         ListTile(
-          leading: Icon(Icons.folder),
+          leading: const Icon(Icons.folder_open),
           title: Text(widget.value.path.split(Platform.pathSeparator).last),
+          trailing: Icon(
+            expand ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
+            size: 20,
+          ),
           onTap: () => setState(() => expand = !expand),
         ),
         if (expand)
